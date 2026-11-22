@@ -1,0 +1,298 @@
+
+/* General Styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+
+/* Header */
+
+header {
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #cbd5e1;
+    font-size: 15px;
+}
+
+.location {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+
+/* Main Container */
+
+main {
+    width: 100%;
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+
+/* Current AQI Card */
+
+.aqi-card {
+    background: white;
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+}
+
+.card-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.aqi-number {
+    font-size: 85px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+/* US AQI Colours */
+
+.aqi-good {
+    color: #00a800;
+}
+
+.aqi-moderate {
+    color: #a68a00;
+}
+
+.aqi-sensitive {
+    color: #FF7E00;
+}
+
+.aqi-unhealthy {
+    color: #FF0000;
+}
+
+.aqi-very-unhealthy {
+    color: #8F3F97;
+}
+
+.aqi-hazardous {
+    color: #7E0023;
+}
+
+
+/* AQI Status */
+
+.aqi-status {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: bold;
+    background: #f1f5f9;
+}
+
+.aqi-description {
+    margin-top: 15px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* Pollutant Section */
+
+.pollution {
+    margin-bottom: 30px;
+}
+
+.pollution h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: #64748b;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.pollution-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.pollutant {
+    background: white;
+    padding: 25px 12px;
+    text-align: center;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+}
+
+.pollutant:hover {
+    transform: translateY(-4px);
+}
+
+.pollutant h3 {
+    font-size: 17px;
+    color: #475569;
+}
+
+.pollutant p {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 13px 0 5px;
+    color: #0f172a;
+}
+
+.pollutant span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+
+/* Prediction Card */
+
+.prediction-card {
+    background: white;
+    padding: 35px 20px;
+    text-align: center;
+    border-radius: 16px;
+    margin-top: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+}
+
+.prediction-card h2 {
+    margin-top: 12px;
+    font-size: 23px;
+}
+
+.prediction-number {
+    font-size: 55px;
+    color: #2563eb;
+    margin: 18px 0;
+}
+
+.prediction-description {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* Update Card */
+
+.update-card {
+    background: white;
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 13px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.update-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.update-card strong {
+    color: #1e293b;
+}
+
+
+/* Refresh Button */
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 650px) {
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    main {
+        padding: 12px;
+        margin: 15px auto;
+    }
+
+    .aqi-number {
+        font-size: 65px;
+    }
+
+    .pollution-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .pollutant {
+        padding: 20px 8px;
+    }
+
+    .pollutant p {
+        font-size: 23px;
+    }
+
+    .prediction-number {
+        font-size: 45px;
+    }
+
+}
+
+@media (max-width: 350px) {
+
+    .pollution-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

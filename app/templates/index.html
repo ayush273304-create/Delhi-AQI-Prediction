@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta http-equiv="refresh" content="3600">
+
+    <title>Delhi AQI Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Delhi Air Quality Monitor</h1>
+        <p>Real-Time Air Quality Monitoring Dashboard</p>
+
+        <div class="location">
+            <span>📍</span> New Delhi, India
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- Current AQI -->
+        <section class="aqi-card">
+
+            <p class="card-label">CURRENT DELHI AQI</p>
+
+            <h1 class="aqi-number {{ aqi_class }}">
+                {{ aqi }}
+            </h1>
+
+            <div class="aqi-status {{ aqi_class }}">
+                {{ aqi_status }}
+            </div>
+
+            <p class="aqi-description">
+                Live Air Quality Index from Open-Meteo
+            </p>
+
+        </section>
+
+
+        <!-- Pollutant Section -->
+        <section class="pollution">
+
+            <h2>Air Pollutant Levels</h2>
+
+            <p class="section-description">
+                Current concentration of major air pollutants
+            </p>
+
+            <div class="pollution-grid">
+
+                <div class="pollutant">
+                    <h3>PM2.5</h3>
+                    <p>{{ pm25|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="pollutant">
+                    <h3>PM10</h3>
+                    <p>{{ pm10|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="pollutant">
+                    <h3>NO₂</h3>
+                    <p>{{ no2|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="pollutant">
+                    <h3>CO</h3>
+                    <p>{{ co|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="pollutant">
+                    <h3>SO₂</h3>
+                    <p>{{ so2|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="pollutant">
+                    <h3>Ozone</h3>
+                    <p>{{ ozone|round(1) }}</p>
+                    <span>µg/m³</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Machine Learning Prediction -->
+        <section class="prediction-card">
+
+            <p class="card-label">MACHINE LEARNING</p>
+
+            <h2>Random Forest Prediction</h2>
+
+            <h1 class="prediction-number">
+                {{ predicted_aqi }}
+            </h1>
+
+            <p class="prediction-description">
+                Estimated AQI using your trained Random Forest model
+            </p>
+
+        </section>
+
+
+        <!-- Update Information -->
+        <section class="update-card">
+
+            <p>
+                <strong>Last Updated:</strong>
+                {{ updated_time }}
+            </p>
+
+            <button onclick="window.location.reload()">
+                ↻ Refresh AQI
+            </button>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            <p>Delhi AQI Prediction Project</p>
+            <p>Machine Learning | Random Forest | Flask</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>
