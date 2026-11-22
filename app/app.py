@@ -1,126 +1,164 @@
 
-from flask import Flask, render_template
+import os
 import requests
 import joblib
 import pandas as pd
 
 from datetime import datetime
-from pathlib import Path
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
-# Load Random Forest model
-model_path = (
-    Path(__file__).resolve().parent.parent
-    / "models"
-    / "random_forest_model.pkl"
+# Project paths
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MODEL_PATH = os.path.join(
+    BASE_DIR, "models", "random_forest_model.pkl"
 )
 
-model = joblib.load(model_path)
+# Load trained Machine Learning model
+model = joblib.load(MODEL_PATH)
+
+# Delhi coordinates
+LATITUDE = 28.6139
+LONGITUDE = 77.2090
+
+# Open-Meteo API
+API_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+
+def get_air_quality_data():
+
+    params = {
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
+        "current": [
+            "pm2_5",
+            "pm10",
+            "nitrogen_dioxide",
+            "sulphur_dioxide",
+            "carbon_monoxide",
+            "ozone"
+        ],
+        "timezone": "Asia/Kolkata"
+    }
+
+    response = requests.get(
+        API_URL,
+        params=params,
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    current = data["current"]
+
+    return {
+        "PM2.5": current.get("pm2_5"),
+        "PM10": current.get("pm10"),
+        "NO2": current.get("nitrogen_dioxide"),
+        "SO2": current.get("sulphur_dioxide"),
+        "CO": current.get("carbon_monoxide"),
+        "Ozone": current.get("ozone"),
+        "updated": current.get("time", "Not available")
+    }
+
+
+def get_aqi_category(aqi):
+
+    if aqi <= 50:
+        return "Good", "good"
+
+    elif aqi <= 100:
+        return "Satisfactory", "satisfactory"
+
+    elif aqi <= 200:
+        return "Moderate", "moderate"
+
+    elif aqi <= 300:
+        return "Poor", "poor"
+
+    elif aqi <= 400:
+        return "Very Poor", "very-poor"
+
+    else:
+        return "Severe", "severe"
 
 
 @app.route("/")
 def home():
 
     try:
-        # Open-Meteo API
-        url = "https://air-quality-api.open-meteo.com/v1/air-quality"
+        # Get latest pollutant data
+        pollutants = get_air_quality_data()
 
-        params = {
-            "latitude": 28.6139,
-            "longitude": 77.2090,
-            "current": (
-                "us_aqi,pm2_5,pm10,carbon_monoxide,"
-                "nitrogen_dioxide,sulphur_dioxide,ozone"
+        # Prepare model input
+        now = datetime.now()
+
+        features = {
+            "Date": now.day,
+            "Month": now.month,
+            "Year": now.year,
+            "Holidays_Count": 0,
+            "Days": now.weekday(),
+            "PM2.5": pollutants["PM2.5"],
+            "PM10": pollutants["PM10"],
+            "NO2": pollutants["NO2"],
+            "SO2": pollutants["SO2"],
+            "CO": (
+                pollutants["CO"] / 1000
+                if pollutants["CO"] is not None
+                else None
             ),
-            "timezone": "Asia/Kolkata"
+            "Ozone": pollutants["Ozone"]
         }
 
-        response = requests.get(
-            url,
-            params=params,
-            timeout=15
+        # Check missing pollutant values
+        if any(
+            features[column] is None
+            for column in model.feature_names_in_
+        ):
+            raise ValueError("Some pollutant readings are unavailable.")
+
+        # Arrange features in the exact training order
+        input_data = pd.DataFrame(
+            [[features[column] for column in model.feature_names_in_]],
+            columns=model.feature_names_in_
         )
 
-        response.raise_for_status()
+        # Machine Learning prediction
+        prediction = float(model.predict(input_data)[0])
 
-        data = response.json()
-        current = data["current"]
+        # AQI should not be negative
+        prediction = max(0, prediction)
 
-        # Current AQI
-        aqi = current["us_aqi"]
+        predicted_aqi = round(prediction, 2)
 
-        # AQI category
-        if aqi <= 50:
-            aqi_status = "Good"
-            aqi_class = "aqi-good"
+        category, category_class = get_aqi_category(predicted_aqi)
 
-        elif aqi <= 100:
-            aqi_status = "Moderate"
-            aqi_class = "aqi-moderate"
-
-        elif aqi <= 150:
-            aqi_status = "Unhealthy for Sensitive Groups"
-            aqi_class = "aqi-sensitive"
-
-        elif aqi <= 200:
-            aqi_status = "Unhealthy"
-            aqi_class = "aqi-unhealthy"
-
-        elif aqi <= 300:
-            aqi_status = "Very Unhealthy"
-            aqi_class = "aqi-very-unhealthy"
-
-        else:
-            aqi_status = "Hazardous"
-            aqi_class = "aqi-hazardous"
-
-        # Current date information
-        today = datetime.now()
-
-        # Prepare input for Random Forest
-        input_data = pd.DataFrame([{
-            "Date": today.day,
-            "Month": today.month,
-            "Year": today.year,
-            "Holidays_Count": 0,
-            "Days": today.isoweekday(),
-            "PM2.5": current["pm2_5"],
-            "PM10": current["pm10"],
-            "NO2": current["nitrogen_dioxide"],
-            "SO2": current["sulphur_dioxide"],
-            "CO": current["carbon_monoxide"] / 1000,
-            "Ozone": current["ozone"]
-        }], columns=model.feature_names_in_)
-
-        # Random Forest prediction
-        prediction = model.predict(input_data)[0]
-
-        # Send information to HTML
         return render_template(
             "index.html",
-
-            aqi=aqi,
-            aqi_status=aqi_status,
-            aqi_class=aqi_class,
-
-            predicted_aqi=round(prediction, 2),
-
-            pm25=current["pm2_5"],
-            pm10=current["pm10"],
-            no2=current["nitrogen_dioxide"],
-            co=current["carbon_monoxide"],
-            so2=current["sulphur_dioxide"],
-            ozone=current["ozone"],
-
-            updated_time=current["time"]
+            predicted_aqi=predicted_aqi,
+            category=category,
+            category_class=category_class,
+            pollutants=pollutants,
+            updated=pollutants["updated"],
+            error=None
         )
 
-    except requests.exceptions.RequestException as error:
-        return f"Unable to fetch live AQI data: {error}", 503
+    except Exception as e:
 
-    except Exception as error:
-        return f"Something went wrong: {error}", 500
+        return render_template(
+            "index.html",
+            predicted_aqi=None,
+            category=None,
+            category_class=None,
+            pollutants=None,
+            updated=None,
+            error=str(e)
+        )
 
 
 if __name__ == "__main__":
